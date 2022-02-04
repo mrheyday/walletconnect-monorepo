@@ -9,6 +9,7 @@ import {
 import { convertArrayBufferToBuffer, convertBufferToArrayBuffer } from "@walletconnect/utils";
 
 export async function generateKey(length?: number): Promise<ArrayBuffer> {
+  console.log('helpers/iso-crypto/src/index.ts - generateKey()')
   const _length = (length || 256) / 8;
   const bytes = crypto.randomBytes(_length);
   const result = convertBufferToArrayBuffer(encoding.arrayToBuffer(bytes));
@@ -17,6 +18,7 @@ export async function generateKey(length?: number): Promise<ArrayBuffer> {
 }
 
 export async function verifyHmac(payload: IEncryptionPayload, key: Uint8Array): Promise<boolean> {
+  console.log('helpers/iso-crypto/src/index.ts - verifyHmac()')
   const cipherText = encoding.hexToArray(payload.data);
   const iv = encoding.hexToArray(payload.iv);
   const hmac = encoding.hexToArray(payload.hmac);
@@ -37,6 +39,9 @@ export async function encrypt(
   key: ArrayBuffer,
   providedIv?: ArrayBuffer,
 ): Promise<IEncryptionPayload> {
+  console.log('helpers/iso-crypto/src/index.ts - encrypt()')
+  console.log('helpers/iso-crypto/src/index.ts - data: ', data)
+  console.log('helpers/iso-crypto/src/index.ts - key: ', key)
   const _key = encoding.bufferToArray(convertArrayBufferToBuffer(key));
 
   const ivArrayBuffer: ArrayBuffer = providedIv || (await generateKey(128));
@@ -64,6 +69,8 @@ export async function decrypt(
   payload: IEncryptionPayload,
   key: ArrayBuffer,
 ): Promise<IJsonRpcRequest | IJsonRpcResponseSuccess | IJsonRpcResponseError | null> {
+  console.log('helpers/iso-crypto/src/index.ts - decrypt()')
+  console.log('helpers/iso-crypto/src/index.ts - payload: ', payload)
   const _key = encoding.bufferToArray(convertArrayBufferToBuffer(key));
 
   if (!_key) {

@@ -382,6 +382,11 @@ class Connector implements IConnector {
   }
 
   public async createInstantRequest(instantRequest: Partial<IJsonRpcRequest>): Promise<void> {
+    console.log(' ===== ./core/src/index.ts createInstantRequest() =====');
+    console.log('./core/src/index.ts createInstantRequest()')
+    console.log('./core/src/index.ts instantRequest: ', instantRequest)
+    console.log('./core/src/index.ts this._eventManager: ', this._eventManager);
+
     this._key = await this._generateKey();
 
     const request: IJsonRpcRequest = this._formatRequest({
@@ -398,6 +403,7 @@ class Connector implements IConnector {
     this.handshakeId = request.id;
     this.handshakeTopic = uuid();
 
+    console.log('./core/src/index.ts triggering "display_uri" event 1');
     this._eventManager.trigger({
       event: "display_uri",
       params: [this.uri],
@@ -426,6 +432,7 @@ class Connector implements IConnector {
   }
 
   public async connect(opts?: ICreateSessionOptions): Promise<ISessionStatus> {
+    console.log(' ===== ./core/src/index.ts connect() =====');
     if (!this._qrcodeModal) {
       throw new Error(ERROR_QRCODE_MODAL_NOT_PROVIDED);
     }
@@ -436,7 +443,7 @@ class Connector implements IConnector {
         accounts: this.accounts,
       };
     }
-
+    console.log('./core/src/index.ts this.createSession(opts) ');
     await this.createSession(opts);
 
     return new Promise<ISessionStatus>(async (resolve, reject) => {
@@ -453,6 +460,7 @@ class Connector implements IConnector {
   }
 
   public async createSession(opts?: ICreateSessionOptions): Promise<void> {
+    console.log(' ===== ./core/src/index.ts createSession() =====');
     if (this._connected) {
       throw new Error(ERROR_SESSION_CONNECTED);
     }
@@ -477,10 +485,13 @@ class Connector implements IConnector {
     this.handshakeId = request.id;
     this.handshakeTopic = uuid();
 
+    console.log('./core/src/index.ts _sendSessionRequest')
     this._sendSessionRequest(request, "Session update rejected", {
       topic: this.handshakeTopic,
     });
 
+
+    console.log('./core/src/index.ts triggering "display_uri" event 2');
     this._eventManager.trigger({
       event: "display_uri",
       params: [this.uri],
@@ -612,6 +623,8 @@ class Connector implements IConnector {
   }
 
   public async sendTransaction(tx: ITxData) {
+    console.log(' ===== ./core/src/index.ts sendTransaction(trx) =====');
+    console.log('core/src/index.js  - tx: ', tx)
     if (!this._connected) {
       throw new Error(ERROR_SESSION_DISCONNECTED);
     }
@@ -624,10 +637,13 @@ class Connector implements IConnector {
     });
 
     const result = await this._sendCallRequest(request);
+    console.log('core/src/index.js  - result: ', result)
     return result;
   }
 
   public async signTransaction(tx: ITxData) {
+    console.log(' ===== ./core/src/index.ts signTransaction(trx) =====');
+    console.log('core/src/index.js  - tx: ', tx)
     if (!this._connected) {
       throw new Error(ERROR_SESSION_DISCONNECTED);
     }
@@ -640,10 +656,12 @@ class Connector implements IConnector {
     });
 
     const result = await this._sendCallRequest(request);
+    console.log('core/src/index.js  - result: ', result)
     return result;
   }
 
   public async signMessage(params: any[]) {
+    console.log(' ===== ./core/src/index.ts signMessage(params) =====');
     if (!this._connected) {
       throw new Error(ERROR_SESSION_DISCONNECTED);
     }
@@ -658,6 +676,7 @@ class Connector implements IConnector {
   }
 
   public async signPersonalMessage(params: any[]) {
+    console.log(' ===== ./core/src/index.ts signPersonalMessage(params) =====');
     if (!this._connected) {
       throw new Error(ERROR_SESSION_DISCONNECTED);
     }
@@ -674,6 +693,7 @@ class Connector implements IConnector {
   }
 
   public async signTypedData(params: any[]) {
+    console.log(' ===== ./core/src/index.ts signTypedData(params) =====');
     if (!this._connected) {
       throw new Error(ERROR_SESSION_DISCONNECTED);
     }
@@ -688,6 +708,7 @@ class Connector implements IConnector {
   }
 
   public async updateChain(chainParams: IUpdateChainParams) {
+    console.log(' ===== ./core/src/index.ts updateChain(chainParams) =====');
     if (!this._connected) {
       throw new Error("Session currently disconnected");
     }
@@ -785,7 +806,9 @@ class Connector implements IConnector {
     request: Partial<IJsonRpcRequest>,
     options?: Partial<IInternalRequestOptions>,
   ) {
+    console.log(' ^^^^^ ===== ./core/src/index.ts _sendRequest() =====');
     const callRequest: IJsonRpcRequest = this._formatRequest(request);
+    console.log('./core/src/index.ts callRequest: ', callRequest);
 
     const encryptionPayload: IEncryptionPayload | null = await this._encrypt(callRequest);
 
@@ -796,10 +819,15 @@ class Connector implements IConnector {
         ? !options.forcePushNotification
         : isSilentPayload(callRequest);
 
+    console.log('./core/src/index.ts payload: ', payload);
+    console.log('./core/src/index.ts topic: ', topic);
+    console.log('./core/src/index.ts silent: ', silent);
     this._transport.send(payload, topic, silent);
   }
 
   protected async _sendResponse(response: IJsonRpcResponseSuccess | IJsonRpcResponseError) {
+    console.log(' ===== ./core/src/index.ts _sendResponse() =====');
+    console.log('./core/src/index.ts response: ', response);
     const encryptionPayload: IEncryptionPayload | null = await this._encrypt(response);
 
     const topic: string = this.peerId;
@@ -814,11 +842,15 @@ class Connector implements IConnector {
     errorMsg: string,
     options?: IInternalRequestOptions,
   ) {
+    console.log(' ===== ./core/src/index.ts _sendSessionRequest() =====');
+    console.log('./core/src/index.ts request: ', request);
     this._sendRequest(request, options);
     this._subscribeToSessionResponse(request.id, errorMsg);
   }
 
   protected _sendCallRequest(request: IJsonRpcRequest, options?: IRequestOptions): Promise<any> {
+    console.log(' ===== core/src/index.js  - _sendCallRequest() =====')
+    console.log('core/src/index.js  - request: ', request)
     this._sendRequest(request, options);
 
     this._eventManager.trigger({
@@ -901,6 +933,9 @@ class Connector implements IConnector {
   }
 
   private _handleSessionResponse(errorMsg: string, sessionParams?: ISessionParams) {
+    console.log(' ===== ./core/src/index.ts _handleSessionResponse() =====');
+    console.log('./core/src/index.ts sessionParams: ', sessionParams);
+    console.log('./core/src/index.ts errorMsg: ', errorMsg);
     if (sessionParams) {
       if (sessionParams.approved) {
         if (!this._connected) {
@@ -921,7 +956,7 @@ class Connector implements IConnector {
           if (sessionParams.peerMeta && !this.peerMeta) {
             this.peerMeta = sessionParams.peerMeta;
           }
-
+          console.log('./core/src/index.ts triggering "connect" event 3');
           this._eventManager.trigger({
             event: "connect",
             params: [
@@ -962,6 +997,8 @@ class Connector implements IConnector {
   }
 
   private async _handleIncomingMessages(socketMessage: ISocketMessage) {
+    console.log(' ===== ./core/src/index.ts _handleIncomingMessage() =====');
+    console.log('./core/src/index.ts socketMessage: ', socketMessage);
     const activeTopics = [this.clientId, this.handshakeTopic];
 
     if (!activeTopics.includes(socketMessage.topic)) {
@@ -987,6 +1024,7 @@ class Connector implements IConnector {
   }
 
   private _subscribeToSessionRequest() {
+    console.log(' ===== ./core/src/index.ts _subscribeToSessionRequest() =====');
     this._transport.subscribe(this.handshakeTopic);
   }
 
@@ -994,10 +1032,13 @@ class Connector implements IConnector {
     id: number,
     callback: (error: Error | null, payload: any | null) => void,
   ) {
+    console.log(' ===== ./core/src/index.ts _subscribeToResponse() =====');
+    console.log('./core/src/index.ts callback: ', callback);
     this.on(`response:${id}`, callback);
   }
 
   private _subscribeToSessionResponse(id: number, errorMsg: string) {
+    console.log(' ===== ./core/src/index.ts _subscribeToSessionResponse() =====');
     this._subscribeToResponse(id, (error, payload) => {
       if (error) {
         this._handleSessionResponse(error.message);
@@ -1014,6 +1055,7 @@ class Connector implements IConnector {
   }
 
   private _subscribeToCallResponse(id: number): Promise<any> {
+    console.log(' ===== ./core/src/index.ts _subscribeToCallResponse() =====');
     return new Promise((resolve, reject) => {
       this._subscribeToResponse(id, (error, payload) => {
         if (error) {
@@ -1032,7 +1074,11 @@ class Connector implements IConnector {
   }
 
   private _subscribeToInternalEvents() {
+    console.log(' ===== ./core/src/index.ts _subscribeToInternalEvents() =====');
     this.on("display_uri", () => {
+      console.log('./core/src/index.ts starting handler for "display_uri" event')
+      console.log('./core/src/index.js  - this.uri: ', this.uri)
+      console.log('./core/src/index.js  - this._eventManager: ', this._eventManager)
       if (this._qrcodeModal) {
         this._qrcodeModal.open(
           this.uri,
@@ -1048,13 +1094,17 @@ class Connector implements IConnector {
     });
 
     this.on("connect", () => {
+      console.log('./core/src/index.ts starting handler for "connect" event')
       if (this._qrcodeModal) {
         this._qrcodeModal.close();
       }
     });
 
     this.on("call_request_sent", (error, payload) => {
+      console.log('./core/src/index.ts starting handler for "call_request_sent" event')
+      console.log('core/src/index.js  - payload: ', payload)
       const { request } = payload.params[0];
+      console.log('core/src/index.js  - request: ', request)
       if (isMobile() && this._signingMethods.includes(request.method)) {
         const mobileLinkUrl = getLocal(mobileLinkChoiceKey);
         if (mobileLinkUrl) {
@@ -1064,6 +1114,8 @@ class Connector implements IConnector {
     });
 
     this.on("wc_sessionRequest", (error, payload) => {
+      console.log('./core/src/index.ts starting handler for "wc_sessionRequest" event')
+      console.log('core/src/index.js  - payload: ', payload)
       if (error) {
         this._eventManager.trigger({
           event: "error",
@@ -1087,6 +1139,8 @@ class Connector implements IConnector {
     });
 
     this.on("wc_sessionUpdate", (error, payload) => {
+      console.log('./core/src/index.ts starting handler for "wc_sessionUpdate" event')
+      console.log('core/src/index.js  - payload: ', payload)
       if (error) {
         this._handleSessionResponse(error.message);
       }
@@ -1167,6 +1221,7 @@ class Connector implements IConnector {
   private async _encrypt(
     data: IJsonRpcRequest | IJsonRpcResponseSuccess | IJsonRpcResponseError,
   ): Promise<IEncryptionPayload | null> {
+    console.log(' ===== ./core/src/index.ts _encrypt() =====');
     const key: ArrayBuffer | null = this._key;
     if (this._cryptoLib && key) {
       const result: IEncryptionPayload = await this._cryptoLib.encrypt(data, key);
@@ -1178,6 +1233,7 @@ class Connector implements IConnector {
   private async _decrypt(
     payload: IEncryptionPayload,
   ): Promise<IJsonRpcRequest | IJsonRpcResponseSuccess | IJsonRpcResponseError | null> {
+    console.log(' ===== ./core/src/index.ts _decrypt() =====');
     const key: ArrayBuffer | null = this._key;
     if (this._cryptoLib && key) {
       const result:

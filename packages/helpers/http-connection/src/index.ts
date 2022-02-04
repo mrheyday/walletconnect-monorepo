@@ -26,6 +26,8 @@ class HTTPConnection extends EventEmitter {
   }
 
   public send(payload: any, internal?: any): Promise<any> {
+    console.log('packages/helpers/http-connection/src/index.ts - send()')
+    console.log('packages/helpers/http-connection/src/index.ts - payload: ', payload)
     return new Promise(resolve => {
       if (payload.method === "eth_subscribe") {
         const error = this.formatError(

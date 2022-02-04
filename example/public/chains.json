@@ -6,7 +6,7 @@
     "network": "mainnet",
     "chain_id": 1,
     "network_id": 1,
-    "rpc_url": "https://mainnet.infura.io/"
+    "rpc_url": "https://mainnet.infura.io/v3/6bea709024aa4593b21ca1a28f8fcbb1"
   },
   {
     "name": "Ethereum Ropsten",
@@ -24,7 +24,7 @@
     "network": "rinkeby",
     "chain_id": 4,
     "network_id": 4,
-    "rpc_url": "https://rinkeby.infura.io/"
+    "rpc_url": "https://rinkeby.infura.io/v3/6bea709024aa4593b21ca1a28f8fcbb1"
   },
   {
     "name": "Ethereum Görli",

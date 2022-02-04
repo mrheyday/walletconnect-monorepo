@@ -33,6 +33,8 @@ class EventManager {
   public trigger(
     payload: IJsonRpcRequest | IJsonRpcResponseSuccess | IJsonRpcResponseError | IInternalEvent,
   ): void {
+    console.log(' ~~ ./core/src/events.ts trigger()')
+    console.log(' ~~ ./core/src/events.ts payload: ', payload);
     let eventEmitters: IEventEmitter[] = [];
     let event: string;
 
@@ -46,11 +48,15 @@ class EventManager {
       event = "";
     }
 
+    console.log(' ~~ ./core/src/events.ts event: ', event);
+
     if (event) {
       eventEmitters = this._eventEmitters.filter(
         (eventEmitter: IEventEmitter) => eventEmitter.event === event,
       );
     }
+
+    console.log(' ~~ ./core/src/events.ts eventEmitters: ', eventEmitters);
 
     if (
       (!eventEmitters || !eventEmitters.length) &&
