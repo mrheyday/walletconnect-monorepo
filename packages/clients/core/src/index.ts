@@ -460,7 +460,7 @@ class Connector implements IConnector {
   }
 
   public async createSession(opts?: ICreateSessionOptions): Promise<void> {
-    console.log(' ===== ./core/src/index.ts createSession() =====');
+    console.log(' ===== ./core/src/index.ts createSession() &&&&& =====');
     if (this._connected) {
       throw new Error(ERROR_SESSION_CONNECTED);
     }
@@ -997,7 +997,7 @@ class Connector implements IConnector {
   }
 
   private async _handleIncomingMessages(socketMessage: ISocketMessage) {
-    console.log(' ===== ./core/src/index.ts _handleIncomingMessage() =====');
+    console.log(' ===== ./core/src/index.ts _handleIncomingMessages() =====');
     console.log('./core/src/index.ts socketMessage: ', socketMessage);
     const activeTopics = [this.clientId, this.handshakeTopic];
 

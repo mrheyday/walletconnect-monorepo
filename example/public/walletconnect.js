@@ -11,6 +11,7 @@ const DEFAULT_BRIDGE = "https://bridge.walletconnect.org";
 let connector = null;
 
 function onInit() {
+  console.log('------- monorepo ./public/walletconnect.js onInit() ---')
   // Create a connector
   connector = new WalletConnect({
     bridge: DEFAULT_BRIDGE, // Required
